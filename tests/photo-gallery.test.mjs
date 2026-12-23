@@ -71,6 +71,13 @@ test('a completed fireworks show scatters the scene while a cancelled or failed 
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(experience.mode, 'SCATTER');
   assert.equal(experience.scatterFactor, 1);
+  experience.introCompleted = true;
+  experience.dragging = new Map();
+  experience._advanceNebula(5.9);
+  assert.equal(experience.mode, 'SCATTER');
+  experience._advanceNebula(0.2);
+  assert.equal(experience.mode, 'TREE');
+  assert.equal(experience.scatterFactor, 1, 'leave the existing animation to gather the particles');
   assert.deepEqual(events.at(-1), [false, false]);
 
   experience.setMode('TREE');
@@ -435,4 +442,31 @@ test('hand rotation moves smoothly across frames only when the hand moves and st
   hand.x = -0.6;
   experience.applyHandInput(hand, 1 / 60);
   assert.equal(experience.targetYaw, stoppedYaw);
+});
+
+test('nebula waits for the spread, pauses on drag and focus and resets on a new visit', () => {
+  const view = Object.assign(Object.create(Experience.prototype), {
+    introCompleted:true, scatterFactor:0, dragging:new Map(), photoFireworks:{stop(){}},
+    onReticleUpdate(){}, onFocusChange(){}, _emitStatus(){},
+  });
+  view.setMode('SCATTER');
+  view._advanceNebula(8);
+  view.scatterFactor = 1;
+  view.dragging.set(1, []);
+  view._advanceNebula(7);
+  view.dragging.clear();
+  assert.equal(view.mode,'SCATTER');
+  view._advanceNebula(5);
+  view.mode='FOCUS';
+  view._advanceNebula(10);
+  assert.equal(view.mode,'FOCUS');
+  view.exitFocus();
+  view._advanceNebula(5);
+  assert.equal(view.mode,'SCATTER');
+  view.setMode('TREE');
+  view.setMode('SCATTER');
+  view._advanceNebula(2);
+  assert.equal(view.mode,'SCATTER');
+  view._advanceNebula(4);
+  assert.equal(view.mode,'TREE');
 });

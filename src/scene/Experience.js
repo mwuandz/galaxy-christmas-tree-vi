@@ -122,6 +122,7 @@ export class Experience {
     this.gesturePerformanceMode = false;
     this._handAim = new THREE.Vector2();
     this._reticleVisible = false;
+    this.scatterSeconds = 0;
     this.scatterFactor = 0;
     this.countdownElapsed = null;
     this.fireworkCountdown = false;
@@ -352,7 +353,15 @@ export class Experience {
     this._emitStatus();
   }
 
+  _advanceNebula(seconds) {
+    if (this.mode !== 'SCATTER' || this.scatterFactor < 0.97 || !this.introCompleted) return;
+    if (this.dragging.size || document.hidden) return;
+    this.scatterSeconds += seconds;
+    if (this.scatterSeconds >= 6) this.setMode('TREE');
+  }
+
   setMode(mode) {
+    this.scatterSeconds = 0;
     this.photoFireworks.stop();
     this.cancelCountdown();
     if (mode !== 'FOCUS') {
@@ -484,6 +493,7 @@ export class Experience {
     this.focusedPhotoId = null;
     this.photoFocusFromPinch = false;
     this.photoReleaseAt = Infinity;
+    this.scatterSeconds = 0;
     this.mode = target === 'SCATTER' ? 'SCATTER' : 'TREE';
     this.onFocusChange(null);
     this._emitStatus();
@@ -1011,7 +1021,9 @@ export class Experience {
       if (!this.active) return;
       this.rafId = requestAnimationFrame(tick);
 
-      const dt = this.lastTs ? Math.min((now - this.lastTs) / 1000, 0.08) : 0.016;
+      const elapsedSeconds = this.lastTs ? (now - this.lastTs) / 1000 : 0.016;
+      const dt = Math.min(elapsedSeconds, 0.08);
+      this._advanceNebula(Math.min(elapsedSeconds, 0.5));
       this.lastTs = now;
       this.elapsed += dt;
       if (this.elapsed >= this.photoReleaseAt) this.exitFocus();
