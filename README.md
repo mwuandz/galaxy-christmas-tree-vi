@@ -1,20 +1,8 @@
-# Galaxy Christmas Tree · Cây thông Galaxy (Bản Việt hóa)
+# Cây thông Ngân Hà
+Bản Việt hóa từ https://github.com/zwxll/galaxy-christmas-tree (565228bd), tác giả zwxll, Douyin Vvxxx1223.
+Giữ nguyên thông tin tác giả khi sử dụng hoặc đăng lại. Không bán lại hoặc sử dụng thương mại trái phép.
+Bản Vercel dùng Vite. Các yêu cầu chia sẻ ảnh đi qua /api/tree-share đến máy chủ hiện tại của Cây thông Ngân Hà. Duy trì máy chủ này để liên kết và QR hoạt động. Không cần khóa Supabase.
 
-Dựa trên dự án mã nguồn mở [zwxll/galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree).
+Chạy npm ci và npm run build để tạo dist. Chạy npm test để kiểm thử. Dùng vercel dev nếu cần thử chuyển tiếp API trên máy cá nhân.
 
-Cây thông 3D particle tương tác với Three.js + MediaPipe, hỗ trợ:
-- 4 chủ đề màu (Hồng Vàng Galaxy, Cực Quang Băng, Xanh Vàng Cổ Điển, Tinh Vân Tím)
-- Upload ảnh, pháo hoa particle, lời chúc tùy chỉnh
-- Điều khiển cử chỉ camera
-- Chia sẻ QR / poster
-
-## Chạy local
-
-```bash
-npm install
-npm run dev
-```
-
-## Bản quyền
-
-Bản Việt hóa giao diện bởi cộng đồng. Giữ nguyên credit tác giả gốc (GitHub zwxll / Douyin Vvxxx1223).
+Nội dung thiệp và nhạc nền mặc định theo mẫu 2 tại https://13t6.github.io/qua_tang/cay-thong-neon/#2
