@@ -980,6 +980,7 @@ export async function waitForLetter(card) {
     .filter(animation => animation.animationName === 'neonReveal');
   try {
     await Promise.all(animations.map(animation => animation.finished));
+    await new Promise(resolve => setTimeout(resolve, 2500));
     return true;
   } catch {
     return false; // The user replayed or replaced the card during its reveal.

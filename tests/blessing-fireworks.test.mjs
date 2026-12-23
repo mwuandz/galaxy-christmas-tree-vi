@@ -137,12 +137,17 @@ function prepare(t, photos = []) {
   return {controls,end};
 }
 
-test('default card launches immediately after the last line, without photos or a countdown', async t => {
+test('default card launches 2.5 seconds after the last line, without photos or a countdown', async t => {
   const {controls,end} = prepare(t);
   const show = controls.playIntroPoetry();
   await Promise.resolve();
   assert.equal(controls.finale.play.mock.callCount(),0);
   end.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(2499);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(controls.finale.play.mock.callCount(),0);
+  t.mock.timers.tick(1);
   await show;
   assert.equal(controls.finale.play.mock.callCount(),1);
   controls.finale.play.mock.calls[0].arguments[1]();
@@ -155,6 +160,8 @@ test('custom card follows the first fireworks with its photos', async t => {
   controls.blessing.fireworkText='Chúc mừng';
   const show=controls.playIntroPoetry();
   end.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(2500);
   await show;
   assert.equal(controls.finale.play.mock.callCount(),1);
   controls.finale.play.mock.calls[0].arguments[1]();
@@ -165,6 +172,8 @@ test('cancelling the opening stops pending fireworks', async t => {
   const show=controls.playIntroPoetry();
   controls.cancelIntroPoetry();
   end.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(2500);
   await show;
   assert.equal(controls.finale.play.mock.callCount(),0);
 });
@@ -173,6 +182,8 @@ test('replaying only fires the newest opening', async t => {
   const first=controls.playIntroPoetry();
   const second=controls.playIntroPoetry();
   end.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(2500);
   await Promise.all([first,second]);
   assert.equal(controls.finale.play.mock.callCount(),1);
 });
