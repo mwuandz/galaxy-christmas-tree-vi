@@ -1470,3 +1470,7 @@ body:not(.intro-pending) #neon-card #greeting,body:not(.intro-pending) #neon-let
 @media(max-aspect-ratio:1/1){.flat #neon-card{max-height:calc(44% - 56px - env(safe-area-inset-bottom))}.flat-buttons{right:0;left:0;justify-content:center}}
 .flat #neon-card #greeting:not(:focus){background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 body:has(#blessing-finale:not([hidden])) #neon-card {opacity:.18;transition:opacity .35s ease}
+.create-own{position:fixed;z-index:5;left:max(14px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));display:inline-flex;align-items:center;gap:6px;color:#ffe4aa;text-decoration:none;font-size:14px;font-weight:550;background:#0a1125d9;border:1px solid #ffdc915c;border-radius:40px;padding:10px 16px;box-shadow:0 3px 22px #0003}
+.create-own:hover{border-color:#ffe4aa}
+body.preview-mode .create-own,body.preview-mode #make-own-tree,body:not(.toolbar-hidden):not(.flat) .create-own,body.landscape-rotated .create-own,body.gesture-active .create-own{display:none}
+@media(max-width:680px){.create-own{font-size:12px;padding:8px 11px;top:calc(10px + env(safe-area-inset-top))}}

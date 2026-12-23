@@ -6,7 +6,7 @@ import { Controls } from './ui/Controls.js';
 import { setupMobileLandscape } from './ui/MobileLandscape.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { PhotoStore } from './storage/PhotoStore.js';
-import { readTreeShare, treeShareUrl } from './storage/TreeShare.js';
+import { readTreeShare } from './storage/TreeShare.js';
 
 const canvas = document.getElementById('scene');
 const errorOverlay = document.getElementById('webgl-error');
@@ -23,7 +23,7 @@ function showFatalError(msg) {
   const fallback = document.getElementById('share-fallback');
   fallback.classList.remove('hidden');
   const makeTree = document.createElement('a');
-  makeTree.href = treeShareUrl();
+  makeTree.href = '/?tao=1';
   makeTree.className = 'tool-btn';
   makeTree.textContent = 'Tạo cây của tôi';
   errorTitle.textContent = sharedTree?.greeting || 'Không mở được cây thông';
@@ -50,6 +50,18 @@ function showFatalError(msg) {
 }
 
 async function start() {
+  const params = new URLSearchParams(location.search);
+  if (!sharedId && params.get('tao') === '1') {
+    const {mountCreator} = await import('./ui/Creator.js');
+    mountCreator();
+    return;
+  }
+  if (!sharedId && params.has('xemthu') && window.parent !== window) {
+    try {
+      sharedTree = window.parent.previewTree?.();
+      if (sharedTree) document.body.classList.add('preview-mode');
+    } catch { /* A different origin cannot provide a draft. */ }
+  }
   const sound = new SoundEngine({ deferStart: true, song: new Audio("/audio/nhac-giang-sinh.mp3") });
   const tryUnlockAudio = (e) => {
     if (e.target?.closest?.('#btn-sound, #btn-music-next')) return;

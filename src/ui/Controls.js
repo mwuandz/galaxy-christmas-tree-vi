@@ -1,7 +1,7 @@
 import neon from '../config/neon.js';
 import { THEMES, THEME_ORDER } from '../config/themes.js';
 import { normalizeImageFile } from '../storage/PhotoStore.js';
-import { MAX_SHARE_PHOTOS, treeShareUrl } from '../storage/TreeShare.js';
+import { MAX_SHARE_PHOTOS } from '../storage/TreeShare.js';
 import { TreeShareDialog } from './TreeShareDialog.js';
 import { BlessingFinale } from './BlessingFinale.js';
 import {
@@ -125,7 +125,7 @@ export class Controls {
       this.poetryLetter.removeAttribute('title');
       document.getElementById('photo-edit-actions').classList.add('hidden');
       const makeTree = document.getElementById('make-own-tree');
-      makeTree.href = treeShareUrl();
+      makeTree.href = '/?tao=1';
       makeTree.classList.remove('hidden');
       for (const photo of sharedTree.photos) {
         this.experience.photoWall.addPhoto({ id: photo.id, dataUrl: photo.url });

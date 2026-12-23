@@ -1,0 +1,57 @@
+body.creator{overflow:auto;background:radial-gradient(ellipse at 26% 46%,#102340,transparent 56%),#050a19;color:#f8f5ec}
+.creator> :not(#maker):not(#tree-share-dialog){display:none!important}
+#maker{max-width:1220px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 5% calc(35px + env(safe-area-inset-bottom))}
+#maker header,.maker-row,.pair,#choices{display:flex;justify-content:space-between;align-items:center;gap:14px}
+#maker header{margin-bottom:24px;font-size:14px}
+#maker a,#maker button{font:inherit;color:inherit;cursor:pointer;text-decoration:none;background:none;border:0;padding:0}
+#maker button:disabled{opacity:.6;cursor:wait}
+#maker #myLinks,#maker #watch,#maker #edit{padding:10px 17px;border-radius:28px;border:1px solid #ffffff3b;background:#10192d;color:#ffe6af}
+#maker .maker-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:start}
+.art{position:sticky;top:4vh;text-align:center;padding-top:1rem;align-self:start}
+.art canvas{width:100%;height:auto;display:block;max-height:73vh;object-fit:contain}
+.art-name{position:absolute;top:4%;width:100%;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.art-name strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 clamp(38px,4vw,65px)/1.3 'Great Vibes',Georgia,serif;color:#fff1cf;text-shadow:0 0 18px #e5b77966}
+.art-name span{font:italic 19px Georgia,serif;color:#e0eaff}
+#compose{background:#101b2ee6;box-shadow:0 18px 70px #0004;border-radius:24px;border:1px solid #ffffff20;padding:clamp(20px,2.4vw,34px)}
+#compose h1{font:normal clamp(28px,2.7vw,39px)/1.14 Georgia,serif;margin:0 0 22px;letter-spacing:-.6px}
+#compose h1 em,#maker #progress{color:#ffda91}
+#fields{display:grid;gap:14px;padding:0;border:0;margin:0;min-width:0}
+#fields label,.maker-row{font-size:14px;font-weight:550;display:block}
+#fields .maker-row{display:flex;margin-bottom:-5px}
+.maker-row span{font-size:13px;color:#b8c9df;font-weight:400}
+.pair label{flex:1;min-width:0}
+#fields input:not([hidden]),#fields textarea{display:block;width:100%;margin-top:6px;font:400 16px/1.4 system-ui;color:white;background:#060e20a6;border:1px solid #ffffff28;padding:10px 12px;border-radius:10px;outline-color:#ecc583;resize:vertical}
+#fields ::placeholder{color:#899bb5}
+#choices{justify-content:flex-start;gap:16px;padding:4px}
+#choices button{height:34px;width:34px;border-radius:50%;font-weight:bold;color:#101829}
+#choices button[aria-pressed=true]{outline:2px solid white;outline-offset:3px}
+#maker #add{padding:14px;width:100%;border:1px dashed #e7c38596;color:#ffde9e;border-radius:12px;background:#ffcf7807;font-size:15px}
+#pictures{display:flex;gap:7px;flex-wrap:wrap}
+#pictures:empty,#progress:empty{display:none}
+#pictures div{position:relative}
+#pictures img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+#pictures button+button{position:absolute;top:0;right:0;width:23px;height:23px;background:#080914cc;border-radius:50%}
+#maker .primary{padding:15px;width:100%;border-radius:12px;background:linear-gradient(110deg,#ffe0a2,#ffc469);font-weight:650;color:#2b1b09;margin-top:18px}
+#maker button:hover{filter:brightness(1.15)}
+#progress,.privacy{font-size:13px;text-align:center;line-height:1.5;margin:12px 0 0;color:#a8b9cf}
+#showroom{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;background:#030610}
+#showroom iframe{width:100%;height:100%;display:block;border:0}
+#maker #edit{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:2;font-size:14px}
+@media(max-width:800px){
+#maker{padding-inline:4%;max-width:560px}
+#maker .maker-grid{display:block}
+#maker header{font-size:13px;margin:0}
+#maker #myLinks{padding:8px 11px}
+.art{position:relative;padding-top:28px;margin:16px 0 20px}
+.art canvas{height:250px}
+.art-name strong{font-size:36px;line-height:1.25;-webkit-line-clamp:1}
+.art-name span{font-size:15px}
+#maker #watch{padding:9px 20px;font-size:14px}
+.pair{gap:10px}
+}
+#maker #mobileWatch{display:none}
+@media(max-width:800px){
+ #maker #mobileWatch{display:block;margin:20px auto 0;color:#ffe6af}
+ #maker #watch{display:none}
+ .art{padding-top:37px}
+}

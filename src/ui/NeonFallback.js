@@ -75,7 +75,7 @@ export function flatCard(canvas,sound,shared){
     button('Liên kết',()=>{share.open('Quản lý liên kết');share.manage()});
   }else{
     if(photos.length)button('Xem ảnh',openAlbum);
-    button('Tạo cây của tôi',()=>location.assign('/'));
+
   }
   const music=$('btn-sound');
   music.onclick=()=>sound.toggle();
@@ -87,11 +87,16 @@ export function flatCard(canvas,sound,shared){
     music.setAttribute('aria-label',music.title);
   });
   sound.markSceneReady();
+  const palette = {
+    pinkGold:['#ff9fc4','#ffdfa2','#ffbacc','#dd759a','#fff5de'],
+    classicEmerald:['#3dbb84','#b6edd4','#51cb92','#197351','#fbe7ae'],
+    violetNebula:['#9983ff','#e7dbff','#ed83e3','#8c6ae0','#ffc6e5'],
+  }[shared?.themeId] || ['#81cfff','#e7f6ff','#aa97ed','#609bd8','#fbe7ae'];
   const c=canvas.getContext('2d'),rand=Math.random;
   const stars=Array.from({length:460},()=>[rand(),rand(),rand()**4*2+.35]);
   const dots=Array.from({length:5200},(_,i)=>{
     const y=Math.sqrt(rand()),a=rand()*Math.PI*2;
-    return [y,a,(.19+rand()*.2)*y,rand()*1.5+.5,['#81cfff','#e7f6ff','#aa97ed','#609bd8','#fbe7ae'][i%5]];
+    return [y,a,(.19+rand()*.2)*y,rand()*1.5+.5,palette[i%5]];
   });
   let last=-100;
   function draw(time){
@@ -112,7 +117,7 @@ export function flatCard(canvas,sound,shared){
     for(let i=0;i<680;i++){
       const y=i/680,t=y*36+time*.00045;
       if(Math.sin(t)<-.15)continue;
-      c.fillStyle=i%5?'#b8efff':'#fff4c7';c.beginPath();c.arc(Math.cos(t)*y*202,y*493+Math.sin(t)*y*36,1.5+i%3*.55,0,7);c.fill();
+      c.fillStyle=i%5?palette[1]:palette[4];c.beginPath();c.arc(Math.cos(t)*y*202,y*493+Math.sin(t)*y*36,1.5+i%3*.55,0,7);c.fill();
     }
     c.shadowBlur=24;c.fillStyle='#fff1b6';c.font='52px serif';c.textAlign='center';c.fillText('★',0,12);c.shadowBlur=0;
   }
