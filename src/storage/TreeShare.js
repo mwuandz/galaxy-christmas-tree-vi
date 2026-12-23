@@ -141,7 +141,7 @@ export async function requestTreeShare(input) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45_000);
   try {
-    const response = await fetch('/api/tree-share', {
+    const response = await fetch('https://ngan-ha-noel-mq.minh-wuan-sh-2224.chatgpt.site/api/tree-share', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ protocolVersion: 1, ...input }),
