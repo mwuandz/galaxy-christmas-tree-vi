@@ -122,76 +122,57 @@ function mockOpening(t) {
   });
 }
 
-test('fades the blessing for three seconds after the last character before starting fireworks', async (t) => {
-  const controls = mockOpening(t);
-  await controls.playIntroPoetry();
 
-  const line = controls.poetryLinesEl.children[0];
-  const startedFading = () => controls.introPoetry.classList.add.mock.calls
-    .some((call) => call.arguments[0] === 'is-fading');
-  t.mock.timers.tick(423);
-  assert.equal(line.textContent, 'Lời chú');
-  assert.equal(startedFading(), false);
-  t.mock.timers.tick(1);
-  assert.equal(line.textContent, 'Lời chúc');
-  assert.equal(startedFading(), true);
-  t.mock.timers.tick(2999);
-  assert.equal(controls.finale.play.mock.callCount(), 0);
-  t.mock.timers.tick(1);
-  assert.equal(controls.finale.play.mock.callCount(), 1);
-  const completeOpening = controls.finale.play.mock.calls[0].arguments[1];
-  assert.equal(controls.experience.startPhotoFireworks.mock.callCount(), 0);
-  completeOpening();
-  assert.equal(controls.experience.startPhotoFireworks.mock.callCount(), 1);
-  assert.equal(controls.experience.startCountdown.mock.callCount(), 0);
-});
-
-test('keeps the default opening blessing and skips automatic fireworks on an empty first visit', async (t) => {
+function prepare(t, photos = []) {
   const controls = mockOpening(t);
   controls.blessing = controls._loadBlessing();
-  const playback = [];
-  controls.onOpeningPlaybackChange = () => playback.push(controls.openingPlaying);
-  await controls.playIntroPoetry();
-  t.mock.timers.tick(5500);
-  assert.ok(controls.poetryLinesEl.children[0].textContent.length > 0);
-  t.mock.timers.tick(5500);
-  await Promise.resolve();
-  assert.equal(controls.finale.play.mock.callCount(), 0);
-  assert.deepEqual(playback, [true, false]);
-});
+  controls.letter = {textContent: [controls.blessing.to,...controls.blessing.lines].join('')};
+  const end = Promise.withResolvers();
+  controls.card = {getAnimations: () => [
+    {animationName:'neonReveal',finished: Promise.resolve()},
+    {animationName:'neonReveal',finished:end.promise},
+    {animationName:'twinkle',finished:new Promise(()=>{})},
+  ]};
+  controls.experience.photoWall.items = photos;
+  return {controls,end};
+}
 
-test('cancelling the opening stops its playback and pending fireworks', async (t) => {
-  const controls = mockOpening(t);
-  const playback = [];
-  controls.onOpeningPlaybackChange = () => playback.push(controls.openingPlaying);
-  await controls.playIntroPoetry();
+test('default card launches immediately after the last line, without photos or a countdown', async t => {
+  const {controls,end} = prepare(t);
+  const show = controls.playIntroPoetry();
+  await Promise.resolve();
+  assert.equal(controls.finale.play.mock.callCount(),0);
+  end.resolve();
+  await show;
+  assert.equal(controls.finale.play.mock.callCount(),1);
+  controls.finale.play.mock.calls[0].arguments[1]();
+  assert.equal(controls.experience.startPhotoFireworks.mock.callCount(),0);
+  assert.equal(controls.experience.startCountdown.mock.callCount(),0);
+  assert.equal(controls.openingPlaying,false);
+});
+test('custom card follows the first fireworks with its photos', async t => {
+  const {controls,end} = prepare(t,[{dataUrl:'image'}]);
+  controls.blessing.fireworkText='Chúc mừng';
+  const show=controls.playIntroPoetry();
+  end.resolve();
+  await show;
+  assert.equal(controls.finale.play.mock.callCount(),1);
+  controls.finale.play.mock.calls[0].arguments[1]();
+  assert.equal(controls.experience.startPhotoFireworks.mock.callCount(),1);
+});
+test('cancelling the opening stops pending fireworks', async t => {
+  const {controls,end}=prepare(t);
+  const show=controls.playIntroPoetry();
   controls.cancelIntroPoetry();
-  t.mock.timers.tick(5000);
-  assert.deepEqual(playback, [true, false]);
-  assert.equal(controls.finale.play.mock.callCount(), 0);
+  end.resolve();
+  await show;
+  assert.equal(controls.finale.play.mock.callCount(),0);
 });
-
-test('automatic fireworks still play with a saved signer, firework text, or uploaded photo', async (t) => {
-  const controls = mockOpening(t);
-  const playOpening = async () => {
-    await controls.playIntroPoetry();
-    t.mock.timers.tick(5500);
-    t.mock.timers.tick(5500);
-  };
-  for (const field of ['sender', 'fireworkText']) {
-    controls.blessing = { ...controls._loadBlessing(), [field]: 'Minh Quân' };
-    controls.finale.play.mock.resetCalls();
-    await playOpening();
-    assert.equal(controls.finale.play.mock.callCount(), 1);
-  }
-  controls.blessing = controls._loadBlessing();
-  controls.finale.play.mock.resetCalls();
-  let finishLoading;
-  controls.storedPhotosReady = new Promise(resolve => { finishLoading = resolve; });
-  await playOpening();
-  assert.equal(controls.finale.play.mock.callCount(), 0);
-  controls.experience.photoWall.items.push({ dataUrl: 'uploaded-photo' });
-  finishLoading();
-  await Promise.resolve();
-  assert.equal(controls.finale.play.mock.callCount(), 1);
+test('replaying only fires the newest opening', async t => {
+  const {controls,end}=prepare(t);
+  const first=controls.playIntroPoetry();
+  const second=controls.playIntroPoetry();
+  end.resolve();
+  await Promise.all([first,second]);
+  assert.equal(controls.finale.play.mock.callCount(),1);
 });

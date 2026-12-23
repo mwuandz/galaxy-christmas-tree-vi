@@ -169,19 +169,6 @@ export class Controls {
     return { to: DEFAULT_BLESSING.to, lines: [...DEFAULT_BLESSING.lines] };
   }
 
-  _hasCustomBlessing() {
-    const greeting = this.savedGreeting?.trim();
-    const { to, lines, sender, fireworkText } = this.blessing;
-    const recipient = to.trim();
-    const message = lines.map(line => line.trim()).filter(Boolean).join('\n');
-    return Boolean(
-      sender?.trim() || fireworkText?.trim() ||
-      (greeting && greeting !== DEFAULT_GREETING) ||
-      (recipient && recipient !== DEFAULT_BLESSING.to) ||
-      (message && message !== DEFAULT_BLESSING.lines.join('\n'))
-    );
-  }
-
   openBlessingModal() {
     if (this.shared) return;
     this.cancelIntroPoetry();
@@ -294,117 +281,23 @@ export class Controls {
       !this.blessingModal.classList.contains('hidden')
     ) return;
     this.cancelIntroPoetry();
-    if (this.card) {
-      if (this.letter.textContent !== [this.blessing.to,...this.blessing.lines].join('')) this.renderLetter();
-      const run = this.poetryRunId;
-      if (!this._hasCustomBlessing()) await this.storedPhotosReady;
-      if (run !== this.poetryRunId) return;
-      if (!this._hasCustomBlessing() && !this.experience.photoWall.items.some(p => p.dataUrl)) return;
-      if (this.experience.mode !== 'TREE' || !this.blessingModal.classList.contains('hidden')) return;
-      this._setOpeningPlaying(true);
-      this.poetryTimers.push(setTimeout(() => {
-        this.finale.play(this.blessing, () => {
-          if (this.experience.mode === 'TREE') this.experience.startPhotoFireworks();
-          this._setOpeningPlaying(false);
-        });
-      }, Math.max(9000, 6000 + this.blessing.lines.length*700)));
+    if (this.letter.textContent !== [this.blessing.to, ...this.blessing.lines].join('')) this.renderLetter();
+    const run = this.poetryRunId;
+    this._setOpeningPlaying(true);
+    const finished = await waitForLetter(this.card);
+    if (run !== this.poetryRunId) return;
+    if (!finished || this.experience.mode !== 'TREE' || this.experience.photoFireworks.playing ||
+        !this.blessingModal.classList.contains('hidden')) {
+      this._setOpeningPlaying(false);
       return;
     }
-    this._setOpeningPlaying(true);
-    const runId = this.poetryRunId;
-
-    const preloadPromise = this._preloadBlessingFonts(this.blessing);
-    const fontReady = await this._waitForBlessingFonts(this.blessing, 2200);
-    if (runId !== this.poetryRunId || !this.introPoetry) return;
-
-    this.introPoetry.classList.toggle('poetry-font-ready', fontReady);
-    if (!fontReady) {
-      preloadPromise.then((ready) => {
-        if (
-          ready &&
-          runId === this.poetryRunId &&
-          this.introPoetry &&
-          !this.introPoetry.classList.contains('hidden') &&
-          !this.introPoetry.classList.contains('is-fading')
-        ) {
-          this.introPoetry.classList.add('poetry-font-ready');
-        }
-      });
-    }
-
-    const schedule = (fn, delay) => {
-      const id = setTimeout(fn, delay);
-      this.poetryTimers.push(id);
-      return id;
-    };
-
-    this.introPoetry.classList.remove('hidden', 'is-fading');
-    requestAnimationFrame(() => {
-      if (runId === this.poetryRunId) this.introPoetry.classList.add('is-visible');
-    });
-
-    // 右侧祝福语逐字打印
-    const cursor = document.createElement('span');
-    cursor.className = 'typing-cursor';
-
-    let t = 80;
-    let lastCharacterAt = t;
-    const toChars = Array.from(this.blessing.to || '');
-    if (toChars.length) {
-      toChars.forEach((_, i) => {
-        schedule(() => {
-          this.poetryToEl.textContent = toChars.slice(0, i + 1).join('');
-          this.poetryToEl.appendChild(cursor);
-        }, t);
-        t += 23;
-      });
-      lastCharacterAt = t - 23;
-      t += 160;
-    }
-
-    (this.blessing.lines || []).forEach((lineText) => {
-      const lineDiv = document.createElement('div');
-      lineDiv.className = 'poetry-line';
-      this.poetryLinesEl.appendChild(lineDiv);
-
-      const chars = Array.from(lineText);
-      if (!chars.length) {
-        t += 90;
-        return;
+    this.finale.play(this.blessing, () => {
+      if (run !== this.poetryRunId) return;
+      this._setOpeningPlaying(false);
+      if (this.experience.mode === 'TREE' && this.experience.photoWall.items.some(p => p.dataUrl)) {
+        this.experience.startPhotoFireworks();
       }
-      chars.forEach((_, ci) => {
-        schedule(() => {
-          lineDiv.textContent = chars.slice(0, ci + 1).join('');
-          lineDiv.appendChild(cursor);
-        }, t);
-        t += 23;
-      });
-      lastCharacterAt = t - 23;
-      t += 120;
     });
-
-    // 最后一个字出现后淡出 3 秒，再检查是否有内容可播放。
-    schedule(() => {
-      cursor.remove();
-      this.introPoetry.classList.add('is-fading');
-      this.introPoetry.classList.remove('is-visible');
-      schedule(async () => {
-        this._clearIntroPoetry();
-        if (!this._hasCustomBlessing()) {
-          const finaleRunId = this.poetryRunId;
-          await this.storedPhotosReady;
-          if (finaleRunId !== this.poetryRunId) return;
-          if (this.experience.mode !== 'TREE' || !this.experience.photoWall.items.some(photo => photo.dataUrl)) {
-            this._setOpeningPlaying(false);
-            return;
-          }
-        }
-        this.finale.play(this.blessing, () => {
-          if (this.experience.mode === 'TREE') this.experience.startPhotoFireworks();
-          this._setOpeningPlaying(false);
-        });
-      }, 3000);
-    }, lastCharacterAt);
   }
 
   renderLetter() {
@@ -1078,5 +971,17 @@ export class Controls {
         this._switchTrack();
       }
     });
+  }
+}
+
+// Include delays and custom line counts, even when the tree finishes growing mid-reveal.
+export async function waitForLetter(card) {
+  const animations = (card.getAnimations?.({subtree:true}) ?? [])
+    .filter(animation => animation.animationName === 'neonReveal');
+  try {
+    await Promise.all(animations.map(animation => animation.finished));
+    return true;
+  } catch {
+    return false; // The user replayed or replaced the card during its reveal.
   }
 }

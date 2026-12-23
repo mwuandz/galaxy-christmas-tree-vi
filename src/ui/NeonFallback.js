@@ -1,5 +1,7 @@
 import neon from '../config/neon.js';
-import { Controls } from './Controls.js';
+import { BlessingFinale } from './BlessingFinale.js';
+import { THEMES } from '../config/themes.js';
+import { Controls, waitForLetter } from './Controls.js';
 import { TreeShareDialog } from './TreeShareDialog.js';
 import { normalizeImageFile } from '../storage/PhotoStore.js';
 
@@ -10,7 +12,21 @@ export function flatCard(canvas,sound,shared){
   const letter={card:$('neon-card'),letter:$('neon-letter'),blessing:shared?.blessing||Controls.prototype._loadBlessing()};
   const title=$('greeting');
   title.textContent=shared?.greeting||localStorage.getItem('galaxy_tree_greeting')||neon.title;
-  const render=()=>Controls.prototype.renderLetter.call(letter);
+  const finale = new BlessingFinale($('blessing-finale'), () => THEMES.auroraIce,
+    (type, detail) => sound.playFireworkEvent(type, detail));
+  let generation = 0;
+  function cancelShow() {
+    generation++;
+    finale.cancel();
+  }
+  async function render() {
+    cancelShow();
+    const run = generation;
+    Controls.prototype.renderLetter.call(letter);
+    if (await waitForLetter(letter.card) && run === generation) {
+      finale.play(letter.blessing, () => {});
+    }
+  }
   render();
   const photos=shared?.photos.map(p=>p.url)||[];
   const row=document.createElement('div');
@@ -35,7 +51,7 @@ export function flatCard(canvas,sound,shared){
     title.onblur=()=>{title.textContent=title.innerText.trim().slice(0,60)||neon.title;localStorage.setItem('galaxy_tree_greeting',title.textContent)};
     const to=$('input-blessing-to'),body=$('input-blessing-body'),sender=$('input-blessing-sender'),fire=$('input-blessing-firework'),modal=$('blessing-modal');
     function fill(v){to.value=v.to;body.value=v.lines.join('\n');sender.value=v.sender||'';fire.value=v.fireworkText||''}
-    letter.letter.onclick=()=>{fill(letter.blessing);modal.classList.remove('hidden')};
+    letter.letter.onclick=()=>{cancelShow();fill(letter.blessing);modal.classList.remove('hidden')};
     $('btn-blessing-reset').onclick=()=>fill(neon);
     $('btn-blessing-close').onclick=$('btn-blessing-cancel').onclick=()=>modal.classList.add('hidden');
     $('btn-blessing-save').onclick=()=>{
